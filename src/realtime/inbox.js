@@ -23,12 +23,10 @@ const log = createLogger('realtime');
 export function attachRealtime(httpServer, mailGateway) {
   // serveClient=false: the client bundle ships as public/js/socket.io.min.js
   // so it gets express's long immutable cache instead of socket.io's no-cache default
-  // allowEIO3=true: pre-2026-10 visitors still run the original forsaken-mail
-  // socket.io v2 client (EIO=3) from a long-lived tab / PWA / HTTP cache — v4
-  // rejects that handshake with a 400 (~25k/day of log noise as of 2026-11).
-  // Accepting EIO=3 lets those clients reconnect normally; remove once their
-  // EIO=3 traffic has been zero for a couple of weeks.
-  const io = new Server(httpServer, { serveClient: false, allowEIO3: true });
+  // Do NOT enable allowEIO3: legacy EIO=3 traffic here is a broken polling bot,
+  // not a human v2 client. The 400 was its backoff; accepting the handshake
+  // (2026-11-16 experiment) fed it into a 35 rps reconnect storm. Keep rejecting.
+  const io = new Server(httpServer, { serveClient: false });
   // per-process id: lets the client detect a server restart (in-memory store
   // is gone, mail ids restart from 1) and reset its list instead of mixing
   // mails from two different store generations

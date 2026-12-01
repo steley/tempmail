@@ -67,9 +67,13 @@ export function createWebApp() {
     next();
   });
 
-  // Long immutable cache for fingerprint-able assets. HTML revalidates in the
-  // browser (max-age=0) but is cached at the CDN edge (s-maxage) so visitors
-  // get edge hits instead of a round trip to the origin on every page view.
+  // Long immutable cache for fingerprint-able assets (hash-assets.mjs stamps
+  // ?v=<content hash> on the HTML references). HTML revalidates in the browser
+  // (max-age=0) and asks the CDN for a 1h edge TTL (s-maxage=3600), but that
+  // alone is NOT enough: Cloudflare does not grant cache eligibility to HTML
+  // or bare "/" paths by default. A Cache Rule (Eligible for cache) restricted
+  // to HTML paths is required, and must exclude /socket.io/, /healthz and all
+  // API paths. Without it, every HTML request goes to the origin (DYNAMIC).
   // Deploys change HTML content -> remember to purge the CDN cache afterwards.
   app.use(express.static(config.web.staticDir, {
     setHeaders: (res, filePath) => {

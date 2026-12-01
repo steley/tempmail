@@ -44,4 +44,4 @@ until curl -fsS http://127.0.0.1:3000/healthz >/dev/null 2>&1; do
   sleep 1
 done
 echo "OK: service is up (container: $(docker ps -qf name=tempmail))"
-echo "Reminder: HTML is edge-cached (s-maxage=3600) and frontend JS is immutable-cached — purge Cloudflare cache after deploys that change pages/JS."
+echo "Reminder: HTML is edge-cached ONLY if a Cloudflare Cache Rule opts HTML paths in (s-maxage=3600 alone grants no cache eligibility); frontend JS is immutable-cached with content-hash ?v= stamps. Purge Cloudflare cache after deploys that change pages/JS."
